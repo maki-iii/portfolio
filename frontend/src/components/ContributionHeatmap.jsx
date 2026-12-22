@@ -83,7 +83,7 @@ export default function ContributionHeatmap({ username }) {
   const total = recentDays.reduce((sum, day) => sum + day.count, 0);
   return (
     <>
-      <div className="heatmap-topline"><span>Contribution activity</span><span>Through December {latestDate.getUTCFullYear()}</span></div>
+      <div className="heatmap-topline"><span>Contribution activity</span></div>
       <div className="heatmap-scroll" role="region" tabIndex={0} aria-label={`${total} contributions from ${periodLabel}. Calendar through December; future dates are empty. Scroll to view all months.`}>
         <div className="heatmap-calendar">
           <div className="heatmap-weekdays" aria-hidden="true">{weekdays.map(day => <span key={day}>{day}</span>)}</div>
