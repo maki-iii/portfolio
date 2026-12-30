@@ -13,6 +13,7 @@ export default function Navigation() {
   const headerRef = useRef(null);
   const [activeSection, setActiveSection] = useState('home');
 
+  // Track which section is in view
   useEffect(() => {
     const header = headerRef.current;
     const targets = sections.map(id => document.getElementById(id)).filter(Boolean);
@@ -61,30 +62,62 @@ export default function Navigation() {
     };
   }, []);
 
+  // Scroll to sections without adding #hash to the URL
+  useEffect(() => {
+    function scrollToSection(id) {
+      document.getElementById(id)?.scrollIntoView();
+    }
+
+    function handleClick(e) {
+      // Let Ctrl/Cmd/Shift-clicks behave normally
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+
+      const link = e.target.closest('a[href^="#"]');
+      if (!link) return;
+
+      const id = link.getAttribute('href').slice(1);
+      if (!sections.includes(id)) return;
+
+      e.preventDefault();
+      requestAnimationFrame(() => scrollToSection(id));
+    }
+
+    document.addEventListener('click', handleClick);
+
+    // If the page was opened with a hash, scroll there and remove it
+    const { hash, pathname, search } = window.location;
+    const initialId = hash.slice(1);
+    if (sections.includes(initialId)) {
+      scrollToSection(initialId);
+      window.history.replaceState(window.history.state, '', pathname + search);
+    }
+
+    return () => document.removeEventListener('click', handleClick);
+  }, []);
+
   return (
     <>
-    <header ref={headerRef} className="site-header page-width">
-      <a className="wordmark" href="#home" aria-label={profile.name + ', home'}>{profile.name}<span className="wordmark-dot">.</span></a>
-      <nav className="desktop-navigation" aria-label="Main navigation">
-        {sections.map(section => (
-          <a key={section} href={`#${section}`} aria-current={activeSection === section ? 'location' : undefined}>
-            {section.charAt(0).toUpperCase() + section.slice(1)}
-            {section === 'contact' && <Arrow diagonal />}
-          </a>
-        ))}
-        <DownloadCV />
-        <ThemeToggle />
-        <ActiveNavIndicator activeSection={activeSection} />
-      </nav>
-      <div className="mobile-header-actions"><DownloadCV /><MobileMenu activeSection={activeSection} /></div>
-    </header>
-    <SectionRail activeSection={activeSection} />
+      <header ref={headerRef} className="site-header page-width">
+        <a className="wordmark" href="#home" aria-label={profile.name + ', home'}>
+          {profile.name}<span className="wordmark-dot">.</span>
+        </a>
+        <nav className="desktop-navigation" aria-label="Main navigation">
+          {sections.map(section => (
+            <a key={section} href={`#${section}`} aria-current={activeSection === section ? 'location' : undefined}>
+              {section.charAt(0).toUpperCase() + section.slice(1)}
+              {section === 'contact' && <Arrow diagonal />}
+            </a>
+          ))}
+          <DownloadCV />
+          <ThemeToggle />
+          <ActiveNavIndicator activeSection={activeSection} />
+        </nav>
+        <div className="mobile-header-actions">
+          <DownloadCV />
+          <MobileMenu activeSection={activeSection} />
+        </div>
+      </header>
+      <SectionRail activeSection={activeSection} />
     </>
   );
 }
-
-
-
-
-
-
